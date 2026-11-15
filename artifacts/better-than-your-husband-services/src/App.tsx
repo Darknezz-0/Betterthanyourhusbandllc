@@ -156,12 +156,12 @@ function Footer() {
            <p className="font-mono-brand text-[10px] uppercase tracking-[0.18em] text-[#bba16a]">Reach us</p>
            <a href={businessInfo.phoneHref} className="mt-5 flex items-center gap-3 text-lg text-[#eeeae0] hover:text-[#c2a76d]" data-testid="link-footer-phone"><Phone size={17} /> {businessInfo.phone}</a>
             <a href={`mailto:${businessInfo.contact.email}`} className="mt-3 block break-all text-sm leading-6 text-[#c6c9c8] transition-colors hover:text-[#c2a76d]" data-testid="link-footer-email">{businessInfo.contact.email}</a>
-            <a href={businessInfo.contact.facebook} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm leading-6 text-[#c6c9c8] transition-colors hover:text-[#c2a76d]" data-testid="link-footer-facebook">{businessInfo.legalName} on Facebook</a>
+            <a href={businessInfo.contact.facebook} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm leading-6 text-[#c6c9c8] transition-colors hover:text-[#c2a76d]" data-testid="link-footer-facebook"><BusinessName name={businessInfo.legalName} /> on Facebook</a>
         </div>
       </div>
       <div className="border-t border-white/10">
           <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-5 text-xs text-[#c2c5c5] sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
-           <p className="pr-16 sm:pr-0">© {new Date().getFullYear()} {businessInfo.displayName}</p>
+           <p className="pr-16 sm:pr-0">© {new Date().getFullYear()} <BusinessName /></p>
            <div className="flex flex-wrap gap-x-5 gap-y-2">
               <Link href="/terms" className="hover:text-white" data-testid="link-footer-terms">Terms &amp; Conditions</Link>
              <Link href="/privacy-policy" className="hover:text-white" data-testid="link-footer-privacy">Privacy Policy</Link>
@@ -185,6 +185,11 @@ function ButtonArrow({ children, href = '/request-a-quote', secondary = false }:
 
 function SectionLabel({ children, light = false }: { children: ReactNode; light?: boolean }) {
    return <p className={`font-mono-brand text-[10px] uppercase tracking-[0.2em] ${light ? 'text-[#c2a76d]' : 'text-primary'}`}>{children}</p>;
+}
+
+// Company name in the theme gold, so it stands out in body copy.
+function BusinessName({ name = businessInfo.displayName }: { name?: string }) {
+  return <span className="font-semibold text-primary">{name}</span>;
 }
 
 function HomePage() {
@@ -211,7 +216,7 @@ function HomePage() {
        <section className="bg-[#1d2022] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.25fr] lg:gap-24">
            <div className="stationery-corner pt-7 pl-5 sm:pl-7"><SectionLabel>The useful middle</SectionLabel><h2 className="mt-5 max-w-sm font-display text-4xl leading-tight tracking-[-.025em] text-foreground sm:text-5xl">Home repairs &amp; maintenance.</h2></div>
-             <div><p className="max-w-2xl font-serif text-2xl leading-snug text-[#e0ddd4] sm:text-3xl">Not every job needs a crew. Not every fix belongs on your weekend.</p><p className="mt-6 max-w-2xl text-base leading-8 text-muted-foreground">{businessInfo.displayName} exists for the practical, visible, quietly important work that keeps a property running well. We bring a steady hand, clear communication, and a finish-minded approach to the list.</p><ButtonArrow href="/about#service-philosophy" secondary>Why we work this way</ButtonArrow></div>
+             <div><p className="max-w-2xl font-serif text-2xl leading-snug text-[#e0ddd4] sm:text-3xl">Not every job needs a crew. Not every fix belongs on your weekend.</p><p className="mt-6 max-w-2xl text-base leading-8 text-muted-foreground"><BusinessName /> exists for the practical, visible, quietly important work that keeps a property running well. We bring a steady hand, clear communication, and a finish-minded approach to the list.</p><ButtonArrow href="/about#service-philosophy" secondary>Why we work this way</ButtonArrow></div>
         </div>
       </section>
        <section id="services" className="bg-background px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
@@ -248,13 +253,13 @@ function HomePage() {
   );
 }
 
-function PageIntro({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
+function PageIntro({ eyebrow, title, text }: { eyebrow: string; title: string; text: ReactNode }) {
    return <section className="overflow-hidden bg-[linear-gradient(115deg,#141618_0%,#1c1f21_68%,#25292b_100%)] px-5 pb-16 pt-36 text-foreground sm:px-8 lg:px-12 lg:pb-24"><div className="stationery-arc mx-auto max-w-7xl"><SectionLabel light>{eyebrow}</SectionLabel><h1 className="gold-rule mt-6 max-w-4xl font-display text-5xl leading-[1.02] tracking-[-.03em] sm:text-7xl">{title}</h1><p className="mt-7 max-w-2xl text-lg leading-8 text-muted-foreground">{text}</p></div></section>;
 }
 
 function AboutPage() {
   usePageMeta('About', `Learn about the service philosophy of ${businessInfo.displayName}.`);
-   return <><div className="bg-[#141618]"><Header /></div><PageIntro eyebrow="The company behind the list" title="Professional help, without the production." text={`${businessInfo.displayName} is a local property services company built around practical work, clear expectations, and respect for the places we enter.`} /><main><section id="service-philosophy" className="bg-[#1d2022] px-5 py-20 sm:px-8 lg:px-12 lg:py-28"><div className="mx-auto max-w-7xl"><SectionLabel>Our service philosophy</SectionLabel><div className="mt-10 grid gap-12 md:grid-cols-3"><div><p className="font-display text-5xl text-primary">01</p><h3 className="mt-5 font-display text-2xl">Be clear</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">Good work starts with an honest understanding of the request, the property, and the limits of the scope.</p></div><div><p className="font-display text-5xl text-primary">02</p><h3 className="mt-5 font-display text-2xl">Be useful</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">We focus on the work that makes a real difference in how a home or property functions and feels.</p></div><div><p className="font-display text-5xl text-primary">03</p><h3 className="mt-5 font-display text-2xl">Leave it better</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">A thoughtful finish is part of the job: communicating, protecting the space, and respecting the result.</p></div></div></div></section></main></>;
+   return <><div className="bg-[#141618]"><Header /></div><PageIntro eyebrow="The company behind the list" title="Professional help, without the production." text={<><BusinessName /> is a local property services company built around practical work, clear expectations, and respect for the places we enter.</>} /><main><section id="service-philosophy" className="bg-[#1d2022] px-5 py-20 sm:px-8 lg:px-12 lg:py-28"><div className="mx-auto max-w-7xl"><SectionLabel>Our service philosophy</SectionLabel><div className="mt-10 grid gap-12 md:grid-cols-3"><div><p className="font-display text-5xl text-primary">01</p><h3 className="mt-5 font-display text-2xl">Be clear</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">Good work starts with an honest understanding of the request, the property, and the limits of the scope.</p></div><div><p className="font-display text-5xl text-primary">02</p><h3 className="mt-5 font-display text-2xl">Be useful</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">We focus on the work that makes a real difference in how a home or property functions and feels.</p></div><div><p className="font-display text-5xl text-primary">03</p><h3 className="mt-5 font-display text-2xl">Leave it better</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">A thoughtful finish is part of the job: communicating, protecting the space, and respecting the result.</p></div></div></div></section></main></>;
 }
 
 const quoteNextSteps = [
