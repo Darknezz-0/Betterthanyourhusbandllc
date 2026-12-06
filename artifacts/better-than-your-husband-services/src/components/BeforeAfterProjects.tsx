@@ -94,7 +94,7 @@ export function BeforeAfterProjects() {
         <h2 id="before-after-heading" className="mt-5 font-display text-4xl leading-tight sm:text-5xl">Before &amp; After</h2>
         <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground">Drag the divider to compare, or use the arrow keys when the image is selected.</p>
 
-        <div className="mt-10 border border-primary/40 bg-card p-3 sm:p-6 lg:p-8" data-testid="featured-project">
+        <div className="mt-10 border border-primary/40 bg-card p-3 sm:p-6 lg:p-8" data-snow-cap data-testid="featured-project">
           <div className="grid gap-7 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,.65fr)] lg:items-start">
             <div className="min-w-0">
               <ComparisonSlider before="deck-before.webp" after="deck-after.webp" />
@@ -108,7 +108,7 @@ export function BeforeAfterProjects() {
 
         <div className="mt-12 space-y-6" aria-label="Before and after project photos">
           {photoPairs.map((pair, index) => (
-            <figure key={'image' in pair ? pair.image : pair.before} className="border border-border bg-card p-4 sm:p-6" data-testid={`project-pair-${index + 2}`}>
+            <figure key={'image' in pair ? pair.image : pair.before} className="border border-border bg-card p-4 sm:p-6" data-snow-cap data-testid={`project-pair-${index + 2}`}>
               {'image' in pair ? (
                 <img src={asset(pair.image)} alt="House before and after photos" loading="lazy" className="mx-auto block h-auto w-full max-w-[645px]" />
               ) : (
@@ -126,13 +126,13 @@ export function BeforeAfterProjects() {
             </figure>
           ))}
         </div>
-        <figure className="mt-6 border border-border bg-card p-4 sm:p-6" data-testid="additional-project-photo">
+        <figure className="mt-6 border border-border bg-card p-4 sm:p-6" data-snow-cap data-testid="additional-project-photo">
           <img src={asset('shed-project.webp')} alt="Completed project photo" loading="lazy" className="block h-auto w-full max-w-5xl border border-border" />
         </figure>
-        <figure id="ramp-project-photo" className="mt-6 border border-border bg-card p-4 sm:p-6" data-testid="ramp-project-photo">
+        <figure id="ramp-project-photo" className="mt-6 border border-border bg-card p-4 sm:p-6" data-snow-cap data-testid="ramp-project-photo">
           <img src={asset('ramp-before-after.jpg')} alt="Before and after views of an exterior access ramp and white lattice railing" loading="lazy" className="mx-auto block h-auto w-full max-w-[645px]" />
         </figure>
-        <figure className="mt-6 border border-primary/40 bg-card p-3 sm:p-6 lg:p-8" aria-label="Staircase and outdoor living space before and after" data-testid="staircase-project">
+        <figure className="mt-6 border border-primary/40 bg-card p-3 sm:p-6 lg:p-8" data-snow-cap aria-label="Staircase and outdoor living space before and after" data-testid="staircase-project">
           <div className="grid gap-7 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,.65fr)] lg:items-start">
             <div className="min-w-0">
               <ComparisonSlider before="covered-area-before.webp" after="covered-area-after.webp" />

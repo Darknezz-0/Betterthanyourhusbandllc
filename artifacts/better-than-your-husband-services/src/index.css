@@ -243,3 +243,29 @@
 .delay-200 { animation-delay: .2s; }
 .delay-300 { animation-delay: .3s; }
 .delay-500 { animation-delay: .5s; }
+/* ---- Holiday makeover (Dec 2026, preview branch) ---- */
+[data-snow-cap]{overflow:visible}
+footer[data-snow-drift]{padding-bottom:70px}
+/* Hanging elf: same rendered elf as the Precision site, hanging just below
+   the header at the top-right of the hero. Swings in once, then sways. */
+.elf-hang{position:absolute;top:78px;right:clamp(10px,4vw,54px);width:184px;z-index:20;pointer-events:none;transform-origin:50% 13%;filter:drop-shadow(0 14px 22px rgba(0,0,0,.45));animation:elfSwingIn 2.4s cubic-bezier(.22,.9,.32,1) both,elfSway 7s ease-in-out 2.6s infinite;}
+.elf-hang img{width:100%;height:auto;display:block}
+.elf-hang .elf-base{position:relative}
+.elf-hang .elf-wink{position:absolute;inset:0;opacity:0;animation:elfFace 9s ease-in-out 4s infinite}
+@keyframes elfSwingIn{0%{transform:rotate(36deg) translateY(-48%)}45%{transform:rotate(-13deg) translateY(0)}68%{transform:rotate(6deg)}82%{transform:rotate(-3.5deg)}100%{transform:rotate(0deg)}}
+@keyframes elfSway{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-1.6deg)}}
+@keyframes elfFace{0%,84%,100%{opacity:0}89%,94%{opacity:1}}
+@media (max-width:920px){.elf-hang{width:150px}}
+@media (max-width:640px){.elf-hang{width:126px;right:4px}}
+/* On phones the hero text starts low enough that the elf would cover the
+   eyebrow line, so give the hero extra headroom below 640px. */
+@media (max-width:640px){.btyh-hero{padding-top:128px}}
+@media (prefers-reduced-motion:reduce){.elf-hang,.elf-hang .elf-wink{animation:none!important}.elf-hang .elf-wink{opacity:0!important}}
+/* Warm holiday light strings (same style as the Precision site). */
+.holiday-lights{display:flex;justify-content:space-between;align-items:flex-start;max-width:1160px;margin:0 auto;padding:0 10px;height:24px;position:relative;}
+.holiday-lights::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;border-bottom:1px solid rgba(232,201,122,.22);border-radius:0 0 50% 50%;}
+.holiday-lights i{width:5px;height:8px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;margin-top:11px;flex:none;position:relative;opacity:.78;background:#e8c97a;box-shadow:0 0 6px rgba(232,201,122,.5),0 0 12px rgba(232,201,122,.20);animation:hollyGlow 5s ease-in-out infinite;}
+.holiday-lights i:nth-child(even){margin-top:14px;opacity:.58;animation-delay:2.5s}
+@keyframes hollyGlow{0%,100%{opacity:.72}50%{opacity:.92}}
+@media (max-width:640px){.holiday-lights i:nth-child(n+15){display:none}}
+@media (prefers-reduced-motion:reduce){.holiday-lights i{animation:none!important}}
