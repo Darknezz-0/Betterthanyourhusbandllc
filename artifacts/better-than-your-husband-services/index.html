@@ -30,5 +30,535 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+<!-- ============================================================
+  PRECISION WEB CONCEPTS - FALLING SNOW
+  WHERE THIS GOES: paste this ENTIRE block right before the
+  closing </body> tag. Nothing else on the page is touched.
+  To remove the snow later: delete this block. That's it.
+============================================================ -->
+
+<!-- 1) THE CANVAS (an invisible drawing layer that sits over the page) -->
+<canvas id="pwc-snow" aria-hidden="true"></canvas>
+
+<!-- 2) STYLE: full screen, never blocks taps, never takes clicks -->
+<style>
+  #pwc-snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;   /* taps and clicks go straight through to your buttons */
+    z-index: 50;            /* above the page; raise or lower if the elf/lights overlap oddly */
+  }
+</style>
+
+<!-- 3) THE SNOW ENGINE -->
+<script>
+(function () {
+  'use strict';
+
+  // ---------- SETTINGS YOU CAN TWEAK ----------
+  var MAX_FLAKES_DESKTOP = 90;   // number of flakes on big screens
+  var MAX_FLAKES_PHONE   = 45;   // fewer on phones to save battery
+  var MIN_SIZE = 4;              // smallest flake (px)
+  var MAX_SIZE = 20;             // biggest flake (px)
+  var SPEED    = 1;              // 1 = normal, 0.6 = slower, 1.4 = faster
+  // --------------------------------------------
+
+  var canvas = document.getElementById('pwc-snow');
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var W = 0, H = 0, dpr = 1;
+  var flakes = [];
+  var sprites = [];   // pre-drawn flake pictures (fast: drawn once, reused)
+  var rafId = null;
+  var lastT = 0;
+
+  // ---------- Build flake pictures once ----------
+
+  // Soft round flake: a blurry white puff
+  function makeSoftSprite(px) {
+    var c = document.createElement('canvas');
+    c.width = c.height = px;
+    var g = c.getContext('2d');
+    var r = px / 2;
+    var grad = g.createRadialGradient(r, r, 0, r, r, r);
+    grad.addColorStop(0,   'rgba(255,255,255,0.95)');
+    grad.addColorStop(0.35,'rgba(255,255,255,0.55)');
+    grad.addColorStop(1,   'rgba(255,255,255,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, px, px);
+    return c;
+  }
+
+  // Six-pointed crystal with side branches
+  function makeCrystalSprite(px, variant) {
+    var c = document.createElement('canvas');
+    c.width = c.height = px;
+    var g = c.getContext('2d');
+    var r = px / 2;
+    g.translate(r, r);
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(255,255,255,0.92)';
+    g.lineWidth = Math.max(1, px / 20);
+    g.shadowColor = 'rgba(200,220,255,0.9)';   // faint icy glow
+    g.shadowBlur = px / 8;
+
+    var arm = r * 0.86;
+    for (var i = 0; i < 6; i++) {
+      g.save();
+      g.rotate(i * Math.PI / 3);
+      // main arm
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(arm, 0); g.stroke();
+      // side branches (V shapes)
+      var branches = variant === 0 ? [0.45, 0.7] : [0.35, 0.58, 0.8];
+      for (var b = 0; b < branches.length; b++) {
+        var p = arm * branches[b];
+        var len = arm * (variant === 0 ? 0.28 : 0.22) * (1.1 - branches[b] * 0.4);
+        g.beginPath();
+        g.moveTo(p, 0); g.lineTo(p + len * 0.7, -len);
+        g.moveTo(p, 0); g.lineTo(p + len * 0.7,  len);
+        g.stroke();
+      }
+      // tiny tip
+      g.beginPath(); g.moveTo(arm, 0); g.lineTo(arm + r * 0.08, 0); g.stroke();
+      g.restore();
+    }
+    // small bright centre
+    g.shadowBlur = 0;
+    g.fillStyle = 'rgba(255,255,255,0.95)';
+    g.beginPath(); g.arc(0, 0, px / 28, 0, Math.PI * 2); g.fill();
+    return c;
+  }
+
+  function buildSprites() {
+    sprites = [];
+    var s = Math.ceil(MAX_SIZE * 2 * dpr);   // draw at high res so crystals stay sharp
+    sprites.push({ img: makeSoftSprite(s),           crystal: false });
+    sprites.push({ img: makeCrystalSprite(s, 0),     crystal: true  });
+    sprites.push({ img: makeCrystalSprite(s, 1),     crystal: true  });
+  }
+
+  // ---------- Flakes ----------
+
+  function newFlake(startAnywhere) {
+    // depth: 0 = far away (small, slow, faint)  ->  1 = close (big, faster, brighter)
+    var depth = Math.pow(Math.random(), 1.6);
+    var size = MIN_SIZE + depth * (MAX_SIZE - MIN_SIZE);
+
+    // Only larger flakes get crystal detail; small ones are soft puffs
+    var spriteIndex = (size > 11 && Math.random() < 0.7)
+      ? 1 + Math.floor(Math.random() * 2)
+      : 0;
+
+    return {
+      x: Math.random() * W,
+      y: startAnywhere ? Math.random() * H : -size * 2,
+      size: size,
+      vy: (18 + depth * 38) * SPEED,         // pixels per second, gentle
+      swayAmp: 10 + Math.random() * 28,      // how far it drifts sideways
+      swaySpeed: 0.4 + Math.random() * 0.7,
+      phase: Math.random() * Math.PI * 2,
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.8, // slow tumble
+      alpha: 0.35 + depth * 0.5,             // semi-transparent
+      sprite: sprites[spriteIndex],
+      baseX: 0
+    };
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width  = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    buildSprites();
+
+    var target = W < 700 ? MAX_FLAKES_PHONE : MAX_FLAKES_DESKTOP;
+    flakes = [];
+    for (var i = 0; i < target; i++) {
+      var f = newFlake(true);
+      f.baseX = f.x;
+      flakes.push(f);
+    }
+    if (reduceMotion) drawStatic();
+  }
+
+  function drawFlake(f, x, y) {
+    var s = f.size;
+    ctx.globalAlpha = f.alpha;
+    if (f.sprite.crystal) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(f.rot);
+      ctx.drawImage(f.sprite.img, -s, -s, s * 2, s * 2);
+      ctx.restore();
+    } else {
+      ctx.drawImage(f.sprite.img, x - s, y - s, s * 2, s * 2);
+    }
+  }
+
+  // ---------- Animation ----------
+
+  function frame(t) {
+    var dt = Math.min((t - lastT) / 1000, 0.05);   // cap so tab-switching doesn't cause jumps
+    lastT = t;
+    ctx.clearRect(0, 0, W, H);
+
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.y += f.vy * dt;
+      f.phase += f.swaySpeed * dt;
+      f.rot += f.rotSpeed * dt;
+      var x = f.baseX + Math.sin(f.phase) * f.swayAmp;
+
+      if (f.y - f.size > H) {          // fell off the bottom: respawn at the top
+        var n = newFlake(false);
+        n.baseX = n.x;
+        flakes[i] = n;
+        continue;
+      }
+      drawFlake(f, x, f.y);
+    }
+    ctx.globalAlpha = 1;
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (rafId || reduceMotion) return;
+    lastT = performance.now();
+    rafId = requestAnimationFrame(frame);
+  }
+  function stop() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  }
+
+  // Reduced-motion users: a calm, still scatter of flakes, no movement
+  function drawStatic() {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < flakes.length; i++) drawFlake(flakes[i], flakes[i].baseX, flakes[i].y);
+    ctx.globalAlpha = 1;
+  }
+
+  // Pause when the tab is hidden (saves battery)
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stop(); else start();
+  });
+
+  // Re-fit on rotate / resize (debounced)
+  var resizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 150);
+  });
+
+  resize();
+  start();
+})();
+</script>
+
+<!-- ============================================================
+  PRECISION WEB CONCEPTS - SETTLED SNOW (caps, icicles, bottom drift)
+  WHERE THIS GOES: paste right before </body>, next to the falling snow.
+  HOW TO USE (add these words to the elements you want):
+    data-snow-cap            -> snow pile on top of a button/card
+    data-snow-cap="icicles"  -> snow pile + hanging icicles (best on header/cards)
+    data-snow-drift          -> rolling snow drift along an element's bottom edge
+  Example:  <a class="btn" data-snow-cap>Email us to get started</a>
+  You can also change SELECTORS below to your existing class names.
+  Never covers tap targets (pointer-events: none). To remove: delete this block.
+============================================================ -->
+<script>
+(function () {
+  'use strict';
+
+  // ===== SETTINGS =====
+  // Put a CSS selector for every element that should get snow on top.
+  // Example: '.btn-primary, .btn-secondary, .card'
+  var SELECTORS = '[data-snow-cap]';
+  var CAP_HEIGHT = 22;     // how tall the snow pile is (px)
+  var SINK = 9;
+  var ICICLE_LENGTH = 24;  // longest icicle (px) for data-snow-cap="icicles"
+  var DRIFT_HEIGHT = 70;   // height of the bottom snow drift (px)            // how far it sits down over the edge (px)
+  // =====================
+
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // seeded random so a cap looks the same every time it redraws
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function drawCap(canvas, w, h, seed, radius, ic) {
+    ic = ic || 0;
+    var capH = h - ic;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    var g = canvas.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    var R = rng(seed);
+
+    // inset so the cap tapers over rounded button ends
+    var inset = Math.min(radius * 0.4, w * 0.14);
+    var x0 = inset, x1 = w - inset;
+    var span = x1 - x0;
+    var baseY = capH - SINK - 2;       // where the pile meets the button edge
+
+    // random lumps
+    var lumps = [];
+    var n = Math.max(4, Math.round(span / 38));
+    for (var i = 0; i < n; i++) {
+      lumps.push({
+        c: x0 + (i + 0.3 + R() * 0.4) * (span / n),
+        r: 14 + R() * 18,
+        a: 0.55 + R() * 0.45
+      });
+    }
+    var maxH = capH - SINK - 4;
+
+    function topAt(x) {
+      var t = (x - x0) / span;
+      var taper = Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 0.55);
+      var v = 0.35;
+      for (var i = 0; i < lumps.length; i++) {
+        var d = (x - lumps[i].c) / lumps[i].r;
+        v = Math.max(v, 0.35 + lumps[i].a * Math.exp(-d * d * 0.9));
+      }
+      v += (Math.sin(x * 0.9 + seed) * 0.03 + Math.sin(x * 2.3) * 0.02);
+      return baseY - maxH * 0.92 * Math.min(1, v) * taper;
+    }
+
+    // underside: irregular, with short soft "drip" bumps
+    var drips = [];
+    for (var j = 0; j < Math.round(span / 22); j++) {
+      drips.push({ c: x0 + R() * span, r: 2 + R() * 4, d: 2 + R() * 5 });
+    }
+    function bottomAt(x) {
+      var t = (x - x0) / span;
+      var taper = Math.sin(Math.PI * Math.min(1, Math.max(0, t)));
+      var y = baseY + SINK * 0.55 * taper + Math.sin(x * 0.18 + seed * 2) * 1.4;
+      for (var i = 0; i < drips.length; i++) {
+        var d = (x - drips[i].c) / drips[i].r;
+        y += drips[i].d * Math.exp(-d * d) * taper;
+      }
+      return y;
+    }
+
+
+    // icicles hanging from the underside (only when asked for)
+    if (ic > 0) {
+      var ix = x0 + 10;
+      while (ix < x1 - 10) {
+        var L = 5 + R() * (ic - 5), wd = 2.2 + R() * 3.2;
+        var by = bottomAt(ix) - 3;
+        var ig = g.createLinearGradient(0, by, 0, by + L);
+        ig.addColorStop(0, 'rgba(240,247,255,0.95)');
+        ig.addColorStop(0.6, 'rgba(190,220,255,0.6)');
+        ig.addColorStop(1, 'rgba(150,200,255,0.1)');
+        g.fillStyle = ig;
+        g.beginPath();
+        g.moveTo(ix - wd, by);
+        g.quadraticCurveTo(ix - wd * 0.3, by + L * 0.6, ix, by + L);
+        g.quadraticCurveTo(ix + wd * 0.3, by + L * 0.6, ix + wd, by);
+        g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 0.7;
+        g.beginPath(); g.moveTo(ix - wd * 0.35, by + 1); g.lineTo(ix - wd * 0.1, by + L * 0.65); g.stroke();
+        ix += 9 + R() * 20;
+      }
+    }
+
+    // build the shape path
+    var step = 2;
+    g.beginPath();
+    g.moveTo(x0, bottomAt(x0));
+    for (var x = x0; x <= x1; x += step) g.lineTo(x, topAt(x));
+    for (x = x1; x >= x0; x -= step) g.lineTo(x, bottomAt(x));
+    g.closePath();
+
+    // soft glow around the edge (gives the soft, non-cut-out look)
+    g.save();
+    g.shadowColor = 'rgba(190,205,255,0.55)';
+    g.shadowBlur = 6;
+    g.fillStyle = '#e9eeff';
+    g.fill();
+    g.restore();
+
+    // main snow body: bright on top, cool lavender-blue in the shade
+    var grad = g.createLinearGradient(0, capH - maxH - SINK, 0, capH);
+    grad.addColorStop(0,    '#ffffff');
+    grad.addColorStop(0.35, '#f4f7ff');
+    grad.addColorStop(0.7,  '#cdd6f5');
+    grad.addColorStop(1,    '#9fa9dd');
+    g.fillStyle = grad;
+    g.fill();
+
+    // everything below is clipped inside the pile
+    g.save();
+    g.clip();
+
+    // shadow pockets between lumps (depth)
+    for (i = 0; i < lumps.length; i++) {
+      var sx = lumps[i].c + lumps[i].r * (0.9 + R() * 0.4);
+      var sg = g.createRadialGradient(sx, baseY - 2, 0, sx, baseY - 2, 13);
+      sg.addColorStop(0, 'rgba(120,130,200,0.40)');
+      sg.addColorStop(1, 'rgba(120,130,200,0)');
+      g.fillStyle = sg;
+      g.fillRect(sx - 14, baseY - 18, 28, 26);
+    }
+
+    // bright highlights on top of each lump
+    for (i = 0; i < lumps.length; i++) {
+      var hx = lumps[i].c - lumps[i].r * 0.15;
+      var hy = topAt(hx) + 4;
+      var hg = g.createRadialGradient(hx, hy, 0, hx, hy, lumps[i].r * 0.9);
+      hg.addColorStop(0, 'rgba(255,255,255,0.95)');
+      hg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = hg;
+      g.fillRect(hx - lumps[i].r, hy - 10, lumps[i].r * 2, 24);
+    }
+
+    // soft purple/pink bounce light from the neon button underneath
+    var bl = g.createLinearGradient(0, baseY - 4, 0, h);
+    bl.addColorStop(0, 'rgba(200,120,255,0)');
+    bl.addColorStop(1, 'rgba(220,110,240,0.32)');
+    g.fillStyle = bl;
+    g.fillRect(0, baseY - 4, w, h);
+
+    // fine grain so it isn't smooth plastic
+    for (i = 0; i < span * 0.35; i++) {
+      var px = x0 + R() * span;
+      var py = topAt(px) + R() * (baseY - topAt(px) + 4);
+      g.fillStyle = R() > 0.5 ? 'rgba(255,255,255,0.7)' : 'rgba(150,160,215,0.35)';
+      g.beginPath(); g.arc(px, py, 0.5 + R() * 0.7, 0, 6.3); g.fill();
+    }
+    g.restore();
+
+    // a few sparkles
+    for (i = 0; i < Math.round(span / 70); i++) {
+      var qx = x0 + R() * span, qy = topAt(qx) + 3 + R() * 4;
+      g.fillStyle = 'rgba(255,255,255,0.95)';
+      g.beginPath(); g.arc(qx, qy, 1.1, 0, 6.3); g.fill();
+    }
+  }
+
+  function applyCaps() {
+    var els = document.querySelectorAll(SELECTORS);
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var old = el.querySelector(':scope > canvas.pwc-cap');
+      var rect = el.getBoundingClientRect();
+      if (!rect.width) continue;
+      var cs = getComputedStyle(el);
+      if (cs.position === 'static') el.style.position = 'relative';
+
+      var ic = el.getAttribute('data-snow-cap') === 'icicles' ? ICICLE_LENGTH : 0;
+      var c = old || document.createElement('canvas');
+      c.className = 'pwc-cap';
+      c.setAttribute('aria-hidden', 'true');
+      c.style.cssText =
+        'position:absolute;left:0;top:' + (-(CAP_HEIGHT)) + 'px;' +
+        'pointer-events:none;z-index:2;';
+      if (!old) el.appendChild(c);
+      var radius = parseFloat(cs.borderTopLeftRadius) || 16;
+      drawCap(c, rect.width, CAP_HEIGHT + SINK + ic, 1000 + i * 77, radius, ic);
+    }
+  }
+
+
+  // Soft rolling snow drift along the BOTTOM edge of an element
+  function drawDrift(canvas, w, h, seed) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    var g = canvas.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var R = rng(seed);
+    var layers = [
+      { top: 0.55, amp: 0.20, c1: 'rgba(170,180,235,0.85)', c2: 'rgba(120,125,200,0.95)' },
+      { top: 0.38, amp: 0.18, c1: '#dfe6fb', c2: '#aeb8ea' },
+      { top: 0.22, amp: 0.14, c1: '#ffffff', c2: '#dfe5fa' }
+    ];
+    for (var l = 0; l < layers.length; l++) {
+      var L = layers[l];
+      var f1 = 0.006 + R() * 0.006, f2 = 0.017 + R() * 0.01;
+      var p1 = R() * 6, p2 = R() * 6;
+      g.beginPath(); g.moveTo(0, h);
+      for (var x = 0; x <= w; x += 3) {
+        var y = h * L.top + Math.sin(x * f1 + p1) * h * L.amp +
+                Math.sin(x * f2 + p2) * h * 0.06 + Math.sin(x * 0.07 + l) * 1.2;
+        g.lineTo(x, y);
+      }
+      g.lineTo(w, h); g.closePath();
+      var gr = g.createLinearGradient(0, h * L.top - h * L.amp, 0, h);
+      gr.addColorStop(0, L.c1); gr.addColorStop(1, L.c2);
+      g.save(); g.shadowColor = 'rgba(200,210,255,0.5)'; g.shadowBlur = 8;
+      g.fillStyle = gr; g.fill(); g.restore();
+    }
+    for (var i = 0; i < w / 14; i++) {         // sparkles + grain
+      g.fillStyle = R() > 0.7 ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.45)';
+      g.beginPath(); g.arc(R() * w, h * (0.3 + R() * 0.7), 0.5 + R() * 0.9, 0, 6.3); g.fill();
+    }
+    // fade the very top so it melts into the page, not a hard cut
+    g.globalCompositeOperation = 'destination-in';
+    var m = g.createLinearGradient(0, 0, 0, h);
+    m.addColorStop(0, 'rgba(0,0,0,0.0)'); m.addColorStop(0.25, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,1)');
+    g.fillStyle = m; g.fillRect(0, 0, w, h);
+  }
+
+  function applyDrifts() {
+    var els = document.querySelectorAll('[data-snow-drift]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], rect = el.getBoundingClientRect();
+      if (!rect.width) continue;
+      if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+      var c = el.querySelector(':scope > canvas.pwc-drift') || document.createElement('canvas');
+      c.className = 'pwc-drift'; c.setAttribute('aria-hidden', 'true');
+      c.style.cssText = 'position:absolute;left:0;bottom:0;pointer-events:none;z-index:2;';
+      if (!c.parentNode) el.appendChild(c);
+      drawDrift(c, rect.width, DRIFT_HEIGHT, 500 + i * 31);
+    }
+  }
+
+  var t;
+  window.addEventListener('resize', function () {
+    clearTimeout(t); t = setTimeout(function () { applyCaps(); applyDrifts(); }, 200);
+  });
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', function () { applyCaps(); applyDrifts(); });
+  else { applyCaps(); applyDrifts(); }
+  window.addEventListener('load', function () { applyCaps(); applyDrifts(); });
+})();
+</script>
+
+<!-- Repaint snow caps when the SPA swaps page content (caps otherwise only repaint on load/resize) -->
+<script>
+(function () {
+  var t;
+  function kick() {
+    clearTimeout(t);
+    t = setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 300);
+  }
+  var root = document.getElementById('root');
+  if (!root || !window.MutationObserver) return;
+  new MutationObserver(kick).observe(root, { childList: true, subtree: true });
+  window.addEventListener('popstate', kick);
+})();
+</script>
   </body>
 </html>

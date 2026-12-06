@@ -42,7 +42,7 @@ export function CustomerReviews() {
         ) : (
           <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {customerReviews.slice(0, 6).map((review, index) => (
-              <figure key={`${review.customerName}-${index}`} className="border border-border bg-card p-7">
+              <figure key={`${review.customerName}-${index}`} className="border border-border bg-card p-7" data-snow-cap>
                 {review.rating && (
                   <div className="mb-6 flex gap-1 text-primary" aria-label={`${review.rating} out of 5 stars`}>
                     {Array.from({ length: review.rating }, (_, star) => <Star key={star} size={16} fill="currentColor" aria-hidden="true" />)}
