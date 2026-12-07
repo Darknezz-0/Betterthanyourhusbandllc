@@ -29,6 +29,7 @@ import { FaqChatWidget } from '@/components/FaqChatWidget';
 import { ELF_BASE, ELF_WINK } from './holidayElf';
 
 const serviceCategories = [
+  { title: 'Holiday House Cleaning', text: 'Get your home guest-ready for the holidays with a thorough seasonal house cleaning. Call or send a quote request to find out pricing and book your spot.', icon: Sparkles },
   { title: 'Home Repairs & Maintenance', text: 'The small-to-medium repairs that keep a home feeling cared for: doors, trim, drywall touch-ups, hardware, fixtures, and the list that keeps growing.', icon: Home },
   { title: 'Outdoor Projects', text: 'Practical improvements for porches, fences, garden structures, exterior trim, and the outdoor spaces that make a property feel finished.', icon: Ruler },
   { title: 'Property Cleanups', text: 'Reset neglected or in-between spaces with thoughtful cleanup, light hauling, seasonal preparation, and practical property refreshes.', icon: Sparkles },
