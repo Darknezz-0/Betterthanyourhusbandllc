@@ -29,7 +29,7 @@ import { FaqChatWidget } from '@/components/FaqChatWidget';
 import { ELF_BASE, ELF_WINK } from './holidayElf';
 
 const serviceCategories = [
-  { title: 'Holiday House Cleaning', text: 'Get your home guest-ready for the holidays with a thorough seasonal house cleaning. Call or send a quote request to find out pricing and book your spot.', icon: Sparkles },
+  { title: 'Holiday House Cleaning', text: 'Get your home guest-ready for the holidays with a thorough seasonal house cleaning. House cleaning from $45/hour. Call or send a quote request to book your spot.', icon: Sparkles, rates: [['Regular house cleaning', '$45/hr'], ['Weekly or biweekly', '$40/hr'], ['Deep cleaning', '$55/hr'], ['Move-in / move-out', '$60/hr'], ['Post-construction', '$65/hr'], ['Garage & basement', '$55/hr']] },
   { title: 'Home Repairs & Maintenance', text: 'The small-to-medium repairs that keep a home feeling cared for: doors, trim, drywall touch-ups, hardware, fixtures, and the list that keeps growing.', icon: Home },
   { title: 'Outdoor Projects', text: 'Practical improvements for porches, fences, garden structures, exterior trim, and the outdoor spaces that make a property feel finished.', icon: Ruler },
   { title: 'Property Cleanups', text: 'Reset neglected or in-between spaces with thoughtful cleanup, light hauling, seasonal preparation, and practical property refreshes.', icon: Sparkles },
@@ -243,7 +243,7 @@ function HomePage() {
        <section id="services" className="bg-background px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
          <div className="mx-auto max-w-7xl">
            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><SectionLabel>What we do</SectionLabel><h2 className="mt-5 max-w-xl font-display text-4xl leading-tight sm:text-5xl">Handyman services.</h2></div></div>
-           <div className="mt-12 grid gap-px border border-border bg-border md:grid-cols-2 lg:grid-cols-3">{serviceCategories.map(({ title, text, icon: Icon }, index) => <article key={title} className="service-surface group bg-card p-8 transition-colors hover:bg-[#262a2c]" data-snow-cap data-testid={`card-service-${index}`}><Icon size={25} strokeWidth={1.4} className="text-primary" /><h3 className="mt-16 font-display text-2xl leading-tight">{title}</h3><p className="mt-4 text-sm leading-7 text-muted-foreground">{text}</p></article>)}</div>
+           <div className="mt-12 grid gap-px border border-border bg-border md:grid-cols-2 lg:grid-cols-3">{serviceCategories.map(({ title, text, icon: Icon, rates }, index) => <article key={title} className="service-surface group bg-card p-8 transition-colors hover:bg-[#262a2c]" data-snow-cap data-testid={`card-service-${index}`}><Icon size={25} strokeWidth={1.4} className="text-primary" /><h3 className="mt-16 font-display text-2xl leading-tight">{title}</h3><p className="mt-4 text-sm leading-7 text-muted-foreground">{text}</p>{rates ? <ul className="mt-4 space-y-1 text-sm leading-6 text-muted-foreground">{rates.map(([label, price]) => <li key={label} className="flex justify-between gap-4"><span>{label}</span><span className="font-medium text-foreground">{price}</span></li>)}</ul> : null}</article>)}</div>
            <div className="mt-12 flex gap-4 border-l-2 border-primary bg-[#242729] p-6 text-sm leading-7 text-muted-foreground"><ShieldCheck className="mt-1 shrink-0 text-primary" size={19} /><p>{scopeNote}</p></div>
         </div>
       </section>
