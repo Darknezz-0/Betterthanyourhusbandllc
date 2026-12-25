@@ -13,6 +13,16 @@
     <meta property="og:url" content="https://www.betterthanyourhusbandllc.com/" />
     <meta property="og:image" content="https://www.betterthanyourhusbandllc.com/assets/hero-craftsmanship.jpg" />
     <meta name="twitter:image" content="https://www.betterthanyourhusbandllc.com/assets/hero-craftsmanship.jpg" />
+    <script>
+      // SPA shell is shared by every route: point canonical/og:url at the actual page.
+      (function () {
+        var u = 'https://www.betterthanyourhusbandllc.com' + window.location.pathname;
+        var c = document.querySelector('link[rel="canonical"]');
+        if (c) c.setAttribute('href', u);
+        var o = document.querySelector('meta[property="og:url"]');
+        if (o) o.setAttribute('content', u);
+      })();
+    </script>
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Better Than Your Husband Handyman Services LLC | Kansas City Handyman Services" />
     <meta name="twitter:description" content="Need handyman services in Kansas City? Better Than Your Husband Handyman Services LLC handles home repairs, maintenance, pressure washing, property cleanups, and outdoor projects." />
