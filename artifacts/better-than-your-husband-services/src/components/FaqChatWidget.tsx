@@ -95,7 +95,7 @@ const FAQ_ITEMS: FaqItem[] = [
     group: 'Getting a price',
     question: 'What details and photos should I send?',
     answer:
-      'Tell us what needs done and send a few photos of the job, so we can review the scope before we contact you. You can add photos in the quote form.',
+      'Tell us what needs done and send a few photos of the job, so we can review the scope before we contact you. After you submit the quote form, attach photos to the email it opens before sending it.',
     actions: ['quote'],
   },
   {
