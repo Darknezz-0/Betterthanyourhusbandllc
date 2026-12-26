@@ -25,7 +25,6 @@ import { QuoteForm } from '@/pages/QuoteForm';
 import { CustomerReviews } from '@/components/CustomerReviews';
 import { BeforeAfterProjects } from '@/components/BeforeAfterProjects';
 import { WebsiteDisclaimer } from '@/pages/WebsiteDisclaimer';
-import { ELF_BASE, ELF_WINK } from './holidayElf';
 
 const serviceCategories = [
   { title: 'Holiday House Cleaning', text: 'Get your home guest-ready for the holidays with a thorough seasonal house cleaning. House cleaning from $45/hour, 3-hour minimum ($135). Call or send a quote request to book your spot.', icon: Sparkles, rates: [['Regular house cleaning', '$45/hr'], ['Weekly or biweekly', '$40/hr'], ['Deep cleaning', '$55/hr'], ['Move-in / move-out', '$60/hr'], ['Post-construction', '$65/hr'], ['Garage & basement', '$55/hr']] },
@@ -193,15 +192,6 @@ function HolidayLights() {
   );
 }
 
-function ElfHang() {
-  return (
-    <div className="elf-hang" aria-hidden="true">
-      <img className="elf-base" src={ELF_BASE} alt="" />
-      <img className="elf-wink" src={ELF_WINK} alt="" />
-    </div>
-  );
-}
-
 function SectionLabel({ children, light = false }: { children: ReactNode; light?: boolean }) {
    return <p className={`font-mono-brand text-[10px] uppercase tracking-[0.2em] ${light ? 'text-[#c2a76d]' : 'text-primary'}`}>{children}</p>;
 }
@@ -220,11 +210,11 @@ function HomePage() {
          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,17,19,.99)_0%,rgba(15,17,19,.92)_44%,rgba(15,17,19,.58)_100%)]" />
          <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(15,17,19,.86)_0%,transparent_40%)]" />
         <Header />
-        <ElfHang />
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-20 pt-40 sm:px-8 lg:px-12 lg:pb-28">
            <div className="stationery-corner max-w-3xl pt-8 pl-5 animate-rise-in sm:pl-8" data-snow-cap="icicles">
             <SectionLabel light>Kansas City metropolitan area · Missouri + Kansas</SectionLabel>
               <h1 className="hero-wordmark mt-7 max-w-4xl font-display text-5xl uppercase leading-[.98] tracking-[-.035em] text-[#eeeae0] sm:text-7xl lg:text-[7.5rem]"><span className="hero-wordmark__line">Better</span>{' '}<span className="hero-wordmark__line">Than Your</span>{' '}<span className="hero-wordmark__line">Husband</span>{' '}<span className="hero-wordmark__sub"><span className="hero-wordmark__rule" aria-hidden="true" />Handyman Services LLC</span></h1>
+             <p className="happy-new-year"><span>Happy New Year</span></p>
              <p className="mt-4 max-w-md font-serif text-2xl leading-snug text-[#e1dfd8] sm:text-3xl">Small Jobs. Real Relief.</p>
               <p className="mt-5 max-w-lg text-base leading-7 text-[#c7cac9]">Handyman services in Kansas City for home repairs and property maintenance.</p>
           </div>
