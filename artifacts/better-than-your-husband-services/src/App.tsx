@@ -25,7 +25,6 @@ import { QuoteForm } from '@/pages/QuoteForm';
 import { CustomerReviews } from '@/components/CustomerReviews';
 import { BeforeAfterProjects } from '@/components/BeforeAfterProjects';
 import { WebsiteDisclaimer } from '@/pages/WebsiteDisclaimer';
-import { FaqChatWidget } from '@/components/FaqChatWidget';
 import { ELF_BASE, ELF_WINK } from './holidayElf';
 
 const serviceCategories = [
@@ -177,7 +176,7 @@ function Footer() {
 }
 
 function Layout({ children }: { children: ReactNode }) {
-  return <div className="grain min-h-[100dvh] bg-background">{children}<Footer /><FaqChatWidget /></div>;
+  return <div className="grain min-h-[100dvh] bg-background">{children}<Footer /></div>;
 }
 
 function ButtonArrow({ children, href = '/request-a-quote', secondary = false }: { children: ReactNode; href?: string; secondary?: boolean }) {
