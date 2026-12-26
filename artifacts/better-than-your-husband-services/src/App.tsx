@@ -225,7 +225,6 @@ function HomePage() {
            <div className="stationery-corner max-w-3xl pt-8 pl-5 animate-rise-in sm:pl-8" data-snow-cap="icicles">
             <SectionLabel light>Kansas City metropolitan area · Missouri + Kansas</SectionLabel>
               <h1 className="hero-wordmark mt-7 max-w-4xl font-display text-5xl uppercase leading-[.98] tracking-[-.035em] text-[#eeeae0] sm:text-7xl lg:text-[7.5rem]"><span className="hero-wordmark__line">Better</span>{' '}<span className="hero-wordmark__line">Than Your</span>{' '}<span className="hero-wordmark__line">Husband</span>{' '}<span className="hero-wordmark__sub"><span className="hero-wordmark__rule" aria-hidden="true" />Handyman Services LLC</span></h1>
-             <p className="merry-christmas"><span>Merry Christmas</span></p>
              <p className="mt-4 max-w-md font-serif text-2xl leading-snug text-[#e1dfd8] sm:text-3xl">Small Jobs. Real Relief.</p>
               <p className="mt-5 max-w-lg text-base leading-7 text-[#c7cac9]">Handyman services in Kansas City for home repairs and property maintenance.</p>
           </div>

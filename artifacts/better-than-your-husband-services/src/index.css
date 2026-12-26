@@ -269,9 +269,3 @@ footer[data-snow-drift]{padding-bottom:70px}
 @keyframes hollyGlow{0%,100%{opacity:.72}50%{opacity:.92}}
 @media (max-width:640px){.holiday-lights i:nth-child(n+15){display:none}}
 @media (prefers-reduced-motion:reduce){.holiday-lights i{animation:none!important}}
-/* Merry Christmas greeting (Dec 2026): gold script in the hero, in flow
-   under the wordmark so it never covers the header, phone, or CTAs.
-   Remove with the rest of the holiday theme. */
-.merry-christmas{margin-top:1.5rem;font-family:'Great Vibes',cursive;font-size:clamp(3rem,9vw,4.9rem);line-height:1.08;transform:rotate(-3deg);transform-origin:left center;color:#e8c97a;filter:drop-shadow(0 2px 10px rgba(0,0,0,.55));}
-.merry-christmas span{background:linear-gradient(100deg,#f6e3a1 0%,#e8c97a 38%,#c2a76d 68%,#f3d98b 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
-.merry-christmas::after{content:"";display:block;width:min(250px,58%);height:3px;margin-top:.2rem;border-radius:999px;background:linear-gradient(90deg,#c0392b 0 33%,#e8c97a 33% 67%,#1e7a46 67% 100%);opacity:.92;}
