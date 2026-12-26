@@ -206,13 +206,13 @@ function HomePage() {
   usePageMeta(`${businessInfo.legalName} | Kansas City Handyman Services`, `Need handyman services in Kansas City? ${businessInfo.legalName} handles home repairs, maintenance, pressure washing, property cleanups, and outdoor projects.`, true);
   return (
     <>
-       <section className="btyh-hero relative flex min-h-[720px] items-end overflow-hidden bg-[#111315] text-[#eeeae0] lg:min-h-[790px]">
+       <section className="btyh-hero relative flex items-end overflow-hidden bg-[#111315] text-[#eeeae0] lg:min-h-[790px]">
          <img src="/assets/hero-craftsmanship.jpg" alt="Detail of careful home craftsmanship" className="absolute inset-0 h-full w-full object-cover opacity-25 grayscale" />
          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,17,19,.99)_0%,rgba(15,17,19,.92)_44%,rgba(15,17,19,.58)_100%)]" />
          <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(15,17,19,.86)_0%,transparent_40%)]" />
          <div className="ny-fireworks" aria-hidden="true" />
         <Header />
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-20 pt-40 sm:px-8 lg:px-12 lg:pb-28">
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-14 pt-28 sm:px-8 lg:px-12 lg:pb-28 lg:pt-40">
            <div className="stationery-corner max-w-3xl pt-8 pl-5 animate-rise-in sm:pl-8">
             <SectionLabel light>Kansas City metropolitan area · Missouri + Kansas</SectionLabel>
               <h1 className="hero-wordmark mt-7 max-w-4xl font-display text-5xl uppercase leading-[.98] tracking-[-.035em] text-[#eeeae0] sm:text-7xl lg:text-[7.5rem]"><span className="hero-wordmark__line">Better</span>{' '}<span className="hero-wordmark__line">Than Your</span>{' '}<span className="hero-wordmark__line">Husband</span>{' '}<span className="hero-wordmark__sub"><span className="hero-wordmark__rule" aria-hidden="true" />Handyman Services LLC</span></h1>
@@ -220,7 +220,7 @@ function HomePage() {
              <p className="mt-4 max-w-md font-serif text-2xl leading-snug text-[#e1dfd8] sm:text-3xl">Small Jobs. Real Relief.</p>
               <p className="mt-5 max-w-lg text-base leading-7 text-[#c7cac9]">Handyman services in Kansas City for home repairs and property maintenance.</p>
           </div>
-            <div className="mt-20 flex items-center gap-4 border-t border-[#bfc4c5]/20 pt-5 text-[10px] uppercase tracking-[0.16em] text-[#c3c7c7]">
+            <div className="mt-10 lg:mt-20 flex items-center gap-4 border-t border-[#bfc4c5]/20 pt-5 text-[10px] uppercase tracking-[0.16em] text-[#c3c7c7]">
              <span className="h-px w-10 shrink-0 bg-[#b39860]" /> Thoughtful work for the places you live and work
           </div>
         </div>
