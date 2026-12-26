@@ -135,8 +135,8 @@ function Header() {
 
 function Footer() {
   return (
-     <footer className="border-t border-[#b39860]/30 bg-[#111315] text-[#eeeae0]" data-snow-drift>
-      <HolidayLights />
+     <footer className="border-t border-[#b39860]/30 bg-[#111315] text-[#eeeae0]">
+      <NewYearConfetti />
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.25fr_.8fr_.8fr] lg:px-12 lg:py-24">
         <div>
            <Logo footer />
@@ -179,14 +179,15 @@ function Layout({ children }: { children: ReactNode }) {
 }
 
 function ButtonArrow({ children, href = '/request-a-quote', secondary = false }: { children: ReactNode; href?: string; secondary?: boolean }) {
-    return <Link href={href} className={`group inline-flex min-h-12 items-center gap-4 px-6 py-4 font-mono-brand text-[10px] uppercase tracking-[0.14em] transition-colors ${secondary ? 'secondary-cta' : 'border border-primary bg-primary text-primary-foreground hover:bg-[#c9af78]'}`} data-snow-cap data-testid={`link-cta-${href.replaceAll('/', '') || 'home'}`}>
+    return <Link href={href} className={`group inline-flex min-h-12 items-center gap-4 px-6 py-4 font-mono-brand text-[10px] uppercase tracking-[0.14em] transition-colors ${secondary ? 'secondary-cta' : 'border border-primary bg-primary text-primary-foreground hover:bg-[#c9af78]'}`} data-testid={`link-cta-${href.replaceAll('/', '') || 'home'}`}>
     {children}<ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
   </Link>;
 }
 
-function HolidayLights() {
+// NEW YEAR THEME (remove Jan 2, 2027): gold confetti garland strip.
+function NewYearConfetti() {
   return (
-    <div className="holiday-lights" aria-hidden="true">
+    <div className="ny-confetti" aria-hidden="true">
       {Array.from({ length: 24 }, (_, i) => <i key={i} />)}
     </div>
   );
@@ -209,12 +210,13 @@ function HomePage() {
          <img src="/assets/hero-craftsmanship.jpg" alt="Detail of careful home craftsmanship" className="absolute inset-0 h-full w-full object-cover opacity-25 grayscale" />
          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,17,19,.99)_0%,rgba(15,17,19,.92)_44%,rgba(15,17,19,.58)_100%)]" />
          <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(15,17,19,.86)_0%,transparent_40%)]" />
+         <div className="ny-fireworks" aria-hidden="true" />
         <Header />
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-20 pt-40 sm:px-8 lg:px-12 lg:pb-28">
-           <div className="stationery-corner max-w-3xl pt-8 pl-5 animate-rise-in sm:pl-8" data-snow-cap="icicles">
+           <div className="stationery-corner max-w-3xl pt-8 pl-5 animate-rise-in sm:pl-8">
             <SectionLabel light>Kansas City metropolitan area · Missouri + Kansas</SectionLabel>
               <h1 className="hero-wordmark mt-7 max-w-4xl font-display text-5xl uppercase leading-[.98] tracking-[-.035em] text-[#eeeae0] sm:text-7xl lg:text-[7.5rem]"><span className="hero-wordmark__line">Better</span>{' '}<span className="hero-wordmark__line">Than Your</span>{' '}<span className="hero-wordmark__line">Husband</span>{' '}<span className="hero-wordmark__sub"><span className="hero-wordmark__rule" aria-hidden="true" />Handyman Services LLC</span></h1>
-             <p className="happy-new-year"><span>Happy New Year</span></p>
+             <p className="happy-new-year"><span>Happy New Year</span> <span className="ny-year">2027</span></p>
              <p className="mt-4 max-w-md font-serif text-2xl leading-snug text-[#e1dfd8] sm:text-3xl">Small Jobs. Real Relief.</p>
               <p className="mt-5 max-w-lg text-base leading-7 text-[#c7cac9]">Handyman services in Kansas City for home repairs and property maintenance.</p>
           </div>
@@ -232,17 +234,17 @@ function HomePage() {
        <section id="services" className="bg-background px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
          <div className="mx-auto max-w-7xl">
            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><SectionLabel>What we do</SectionLabel><h2 className="mt-5 max-w-xl font-display text-4xl leading-tight sm:text-5xl">Handyman services.</h2></div></div>
-           <div className="mt-12 grid gap-px border border-border bg-border md:grid-cols-2 lg:grid-cols-3">{serviceCategories.map(({ title, text, icon: Icon, rates }, index) => <article key={title} className="service-surface group bg-card p-8 transition-colors hover:bg-[#262a2c]" data-snow-cap data-testid={`card-service-${index}`}><Icon size={25} strokeWidth={1.4} className="text-primary" /><h3 className="mt-16 font-display text-2xl leading-tight">{title}</h3><p className="mt-4 text-sm leading-7 text-muted-foreground">{text}</p>{rates ? <ul className="mt-4 space-y-1 text-sm leading-6 text-muted-foreground">{rates.map(([label, price]) => <li key={label} className="flex justify-between gap-4"><span>{label}</span><span className="font-medium text-foreground">{price}</span></li>)}</ul> : null}</article>)}</div>
+           <div className="mt-12 grid gap-px border border-border bg-border md:grid-cols-2 lg:grid-cols-3">{serviceCategories.map(({ title, text, icon: Icon, rates }, index) => <article key={title} className="service-surface group bg-card p-8 transition-colors hover:bg-[#262a2c]" data-testid={`card-service-${index}`}><Icon size={25} strokeWidth={1.4} className="text-primary" /><h3 className="mt-16 font-display text-2xl leading-tight">{title}</h3><p className="mt-4 text-sm leading-7 text-muted-foreground">{text}</p>{rates ? <ul className="mt-4 space-y-1 text-sm leading-6 text-muted-foreground">{rates.map(([label, price]) => <li key={label} className="flex justify-between gap-4"><span>{label}</span><span className="font-medium text-foreground">{price}</span></li>)}</ul> : null}</article>)}</div>
            <div className="mt-12 flex gap-4 border-l-2 border-primary bg-[#242729] p-6 text-sm leading-7 text-muted-foreground"><ShieldCheck className="mt-1 shrink-0 text-primary" size={19} /><p>{scopeNote}</p></div>
         </div>
       </section>
        <BeforeAfterProjects />
        <CustomerReviews />
        <section className="bg-[#1b1e20] px-5 py-20 text-foreground sm:px-8 lg:px-12 lg:py-28">
-            <HolidayLights />
+            <NewYearConfetti />
             <div className="stationery-arc mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.1fr_.9fr]">
               <div><SectionLabel light>A clear next step</SectionLabel><h2 className="mt-5 max-w-2xl font-display text-4xl leading-[1.06] sm:text-6xl">Tell us what needs done.</h2><p className="mt-6 max-w-xl text-base leading-8 text-muted-foreground">Send a few details and photos. We will review the request, then contact you within approximately 24–48 hours to discuss scope and pricing.</p></div>
-              <aside className="h-fit border-l-2 border-primary bg-[#242729] p-7" data-snow-cap data-testid="home-next-steps">
+              <aside className="h-fit border-l-2 border-primary bg-[#242729] p-7" data-testid="home-next-steps">
                 <Clock3 size={21} className="text-primary" />
                 <h2 className="mt-5 font-display text-2xl">What Happens Next</h2>
                 <ol className="mt-6 space-y-6">
@@ -307,7 +309,7 @@ function QuotePage() {
          <div className={`mx-auto grid gap-14 ${step === 0 ? 'max-w-7xl lg:grid-cols-[1.05fr_.95fr]' : 'max-w-3xl'}`}>
           <QuoteForm step={step} onStepChange={setStep} />
           {step === 0 && (
-             <aside className="h-fit border-l-2 border-primary bg-[#242729] p-7" data-snow-cap data-testid="quote-next-steps">
+             <aside className="h-fit border-l-2 border-primary bg-[#242729] p-7" data-testid="quote-next-steps">
               <Clock3 size={21} className="text-primary" />
                <h2 className="mt-5 font-display text-2xl">What Happens Next</h2>
                <ol className="mt-6 space-y-6">
@@ -338,19 +340,19 @@ function ContactPage() {
     <PageIntro eyebrow="Let’s talk about the list" title="Phone first. People next." text="For the quickest path to a real conversation about your property, call directly. You can also email us or prepare quote details online." />
     <main className="bg-background px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.2fr_.8fr]">
-        <div className="border border-border bg-card p-8 sm:p-12" data-snow-cap>
+        <div className="border border-border bg-card p-8 sm:p-12">
           <SectionLabel>Primary contact</SectionLabel>
            <a href={businessInfo.phoneHref} className="mt-7 flex flex-wrap items-center gap-4 break-words font-display text-3xl text-foreground transition-colors hover:text-primary sm:text-6xl" data-testid="link-contact-phone"><Phone size={30} className="text-primary sm:h-10 sm:w-10" />{businessInfo.phone}</a>
           <p className="mt-6 max-w-lg text-base leading-8 text-muted-foreground">Call to discuss a project, ask whether a job may be a fit, or get help deciding where to begin.</p>
            <Link href="/request-a-quote" className="mt-8 inline-flex items-center gap-4 bg-primary px-6 py-4 font-mono-brand text-[10px] uppercase tracking-[.14em] text-primary-foreground hover:bg-[#c9af78]" data-testid="link-contact-quote">Request a quote <ArrowRight size={16} /></Link>
         </div>
         <div className="space-y-4">
-           <div className="border border-border bg-[#1e2123] p-7" data-snow-cap>
+           <div className="border border-border bg-[#1e2123] p-7">
             <Compass size={20} className="text-primary" />
             <h2 className="mt-5 font-display text-2xl">Service area</h2>
             <p className="mt-3 text-sm leading-7 text-muted-foreground">{businessInfo.serviceArea} Availability depends on project and location.</p>
           </div>
-           <div className="border border-border bg-[#1e2123] p-7" data-snow-cap>
+           <div className="border border-border bg-[#1e2123] p-7">
             <Mail size={20} className="text-primary" />
             <h2 className="mt-5 font-display text-2xl">Email &amp; Facebook</h2>
             <p className="mt-3 text-sm leading-7 text-muted-foreground">Email us about a project or use the quote request form to prepare the details.</p>
