@@ -247,8 +247,6 @@
    Gold/champagne confetti garland, hero fireworks, script greeting.
    Gold on charcoal, matching the brand.
    Companion piece: #ny-celebration canvas block in index.html. */
-/* Extra hero headroom on phones so the greeting never crowds the header. */
-@media (max-width:640px){.btyh-hero{padding-top:128px}}
 /* Confetti garland strip (footer + call-to-action): little gold diamonds
    and dots on a faint swag line, gently twinkling. */
 .ny-confetti{display:flex;justify-content:space-between;align-items:flex-start;max-width:1160px;margin:0 auto;padding:0 10px;height:24px;position:relative;}
