@@ -27,6 +27,7 @@ import { BeforeAfterProjects } from '@/components/BeforeAfterProjects';
 import { WebsiteDisclaimer } from '@/pages/WebsiteDisclaimer';
 
 const serviceCategories = [
+  { title: 'Holiday House Cleaning', text: 'Get your home guest-ready for the holidays with a thorough seasonal house cleaning. House cleaning from $45/hour, 3-hour minimum ($135). Call or send a quote request to book your spot.', icon: Sparkles, rates: [['Regular house cleaning', '$45/hr'], ['Weekly or biweekly', '$40/hr'], ['Deep cleaning', '$55/hr'], ['Move-in / move-out', '$60/hr'], ['Post-construction', '$65/hr'], ['Garage & basement', '$55/hr']] },
   { title: 'Home Repairs & Maintenance', text: 'The small-to-medium repairs that keep a home feeling cared for: doors, trim, drywall touch-ups, hardware, fixtures, and the list that keeps growing.', icon: Home },
   { title: 'Outdoor Projects', text: 'Practical improvements for porches, fences, garden structures, exterior trim, and the outdoor spaces that make a property feel finished.', icon: Ruler },
   { title: 'Property Cleanups', text: 'Reset neglected or in-between spaces with thoughtful cleanup, light hauling, seasonal preparation, and practical property refreshes.', icon: Sparkles },
@@ -135,7 +136,6 @@ function Header() {
 function Footer() {
   return (
      <footer className="border-t border-[#b39860]/30 bg-[#111315] text-[#eeeae0]">
-      <NewYearConfetti />
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.25fr_.8fr_.8fr] lg:px-12 lg:py-24">
         <div>
            <Logo footer />
@@ -183,15 +183,6 @@ function ButtonArrow({ children, href = '/request-a-quote', secondary = false }:
   </Link>;
 }
 
-// NEW YEAR THEME (remove Jan 2, 2027): gold confetti garland strip.
-function NewYearConfetti() {
-  return (
-    <div className="ny-confetti" aria-hidden="true">
-      {Array.from({ length: 24 }, (_, i) => <i key={i} />)}
-    </div>
-  );
-}
-
 function SectionLabel({ children, light = false }: { children: ReactNode; light?: boolean }) {
    return <p className={`font-mono-brand text-[10px] uppercase tracking-[0.2em] ${light ? 'text-[#c2a76d]' : 'text-primary'}`}>{children}</p>;
 }
@@ -209,13 +200,11 @@ function HomePage() {
          <img src="/assets/hero-craftsmanship.jpg" alt="Detail of careful home craftsmanship" className="absolute inset-0 h-full w-full object-cover opacity-25 grayscale" />
          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,17,19,.99)_0%,rgba(15,17,19,.92)_44%,rgba(15,17,19,.58)_100%)]" />
          <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(15,17,19,.86)_0%,transparent_40%)]" />
-         <div className="ny-fireworks" aria-hidden="true" />
         <Header />
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-14 pt-28 sm:px-8 lg:px-12 lg:pb-28 lg:pt-40">
            <div className="stationery-corner max-w-3xl pt-8 pl-5 animate-rise-in sm:pl-8">
             <SectionLabel light>Kansas City metropolitan area · Missouri + Kansas</SectionLabel>
               <h1 className="hero-wordmark mt-7 max-w-4xl font-display text-5xl uppercase leading-[.98] tracking-[-.035em] text-[#eeeae0] sm:text-7xl lg:text-[7.5rem]"><span className="hero-wordmark__line">Better</span>{' '}<span className="hero-wordmark__line">Than Your</span>{' '}<span className="hero-wordmark__line">Husband</span>{' '}<span className="hero-wordmark__sub"><span className="hero-wordmark__rule" aria-hidden="true" />Handyman Services LLC</span></h1>
-             <p className="happy-new-year"><span>Happy New Year</span> <span className="ny-year">2027</span></p>
              <p className="mt-4 max-w-md font-serif text-2xl leading-snug text-[#e1dfd8] sm:text-3xl">Small Jobs. Real Relief.</p>
               <p className="mt-5 max-w-lg text-base leading-7 text-[#c7cac9]">Handyman services in Kansas City for home repairs and property maintenance.</p>
           </div>
@@ -233,14 +222,13 @@ function HomePage() {
        <section id="services" className="bg-background px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
          <div className="mx-auto max-w-7xl">
            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><SectionLabel>What we do</SectionLabel><h2 className="mt-5 max-w-xl font-display text-4xl leading-tight sm:text-5xl">Handyman services.</h2></div></div>
-           <div className="mt-12 grid gap-px border border-border bg-border md:grid-cols-2 lg:grid-cols-3">{serviceCategories.map(({ title, text, icon: Icon }, index) => <article key={title} className="service-surface group bg-card p-8 transition-colors hover:bg-[#262a2c]" data-testid={`card-service-${index}`}><Icon size={25} strokeWidth={1.4} className="text-primary" /><h3 className="mt-16 font-display text-2xl leading-tight">{title}</h3><p className="mt-4 text-sm leading-7 text-muted-foreground">{text}</p></article>)}</div>
+           <div className="mt-12 grid gap-px border border-border bg-border md:grid-cols-2 lg:grid-cols-3">{serviceCategories.map(({ title, text, icon: Icon, rates }, index) => <article key={title} className="service-surface group bg-card p-8 transition-colors hover:bg-[#262a2c]" data-testid={`card-service-${index}`}><Icon size={25} strokeWidth={1.4} className="text-primary" /><h3 className="mt-16 font-display text-2xl leading-tight">{title}</h3><p className="mt-4 text-sm leading-7 text-muted-foreground">{text}</p>{rates ? <ul className="mt-4 space-y-1 text-sm leading-6 text-muted-foreground">{rates.map(([label, price]) => <li key={label} className="flex justify-between gap-4"><span>{label}</span><span className="font-medium text-foreground">{price}</span></li>)}</ul> : null}</article>)}</div>
            <div className="mt-12 flex gap-4 border-l-2 border-primary bg-[#242729] p-6 text-sm leading-7 text-muted-foreground"><ShieldCheck className="mt-1 shrink-0 text-primary" size={19} /><p>{scopeNote}</p></div>
         </div>
       </section>
        <BeforeAfterProjects />
        <CustomerReviews />
        <section className="bg-[#1b1e20] px-5 py-20 text-foreground sm:px-8 lg:px-12 lg:py-28">
-            <NewYearConfetti />
             <div className="stationery-arc mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.1fr_.9fr]">
               <div><SectionLabel light>A clear next step</SectionLabel><h2 className="mt-5 max-w-2xl font-display text-4xl leading-[1.06] sm:text-6xl">Tell us what needs done.</h2><p className="mt-6 max-w-xl text-base leading-8 text-muted-foreground">Send a few details and photos. We will review the request, then contact you within approximately 24–48 hours to discuss scope and pricing.</p></div>
               <aside className="h-fit border-l-2 border-primary bg-[#242729] p-7" data-testid="home-next-steps">
